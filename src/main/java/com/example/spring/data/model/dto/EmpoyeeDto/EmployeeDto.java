@@ -1,11 +1,9 @@
-package com.example.spring.data.model.dto;
+package com.example.spring.data.model.dto.EmpoyeeDto;
 
-import com.example.spring.data.model.entity.Employee;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.example.spring.data.model.entity.Employee.Employee;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,10 +15,15 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class EmployeeDto {
 
+
     private Integer id;
+    @NotBlank(message = "الاسم الاول مطلوب")
     private String firstname;
+    @NotBlank(message = "الاسم الاخيره مطلوب")
     private String lastname;
-    private double salary;
+    @NotNull(message = "الراتب مطلوب")
+    @DecimalMin(value = "5.0", message = "الراتب يجب أن يكون أكبر من 5")
+    private Double salary;
 
     public static EmployeeDto toDto(Employee entity) {
         return EmployeeDto.builder()

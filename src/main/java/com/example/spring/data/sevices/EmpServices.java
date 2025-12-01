@@ -1,7 +1,7 @@
 package com.example.spring.data.sevices;
 
-import com.example.spring.data.model.dto.EmployeeDto;
-import com.example.spring.data.model.entity.Employee;
+import com.example.spring.data.model.dto.EmpoyeeDto.EmployeeDto;
+import com.example.spring.data.model.entity.Employee.Employee;
 import com.example.spring.data.repository.EmpRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,10 +16,10 @@ public class EmpServices {
     private  EmpRepo empRepo;
 
 
-    public EmployeeDto getuser(Integer id){
+    public Employee getuser(Integer id){
         Optional <Employee> emp=this.empRepo.findById(id);
         if(emp.isPresent()){
-            return EmployeeDto.toDto(emp.get());
+            return emp.get();
         }else {
             return null;
         }
@@ -38,11 +38,14 @@ public class EmpServices {
     public EmployeeDto updateEmployee(Employee employee){
         return EmployeeDto.toDto(this.empRepo.save(employee));
     }
+
     public List<EmployeeDto> getalluser(Integer id,String firstname,String lastname) {
 
         List<Employee> employees;
 
-        if (firstname != null && lastname != null && id!=null) {
+        if (id != null) {
+            employees = empRepo.findAllById(Collections.singleton(id));
+        } else if (firstname != null && lastname != null && id!=null) {
             employees = empRepo.findByFirstnameIgnoreCaseAndLastnameIgnoreCase(firstname,lastname);
         }else if (id != null) {
             employees= empRepo.findAllById(Collections.singleton(id));

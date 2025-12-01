@@ -1,6 +1,6 @@
 package com.example.spring.data.repository;
 
-import com.example.spring.data.model.entity.Employee;
+import com.example.spring.data.model.entity.Employee.Employee;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
