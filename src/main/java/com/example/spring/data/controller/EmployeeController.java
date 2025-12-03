@@ -2,6 +2,7 @@ package com.example.spring.data.controller;
 
 import com.example.spring.data.model.dto.EmpoyeeDto.EmployeeDto;
 import com.example.spring.data.model.dto.EmpoyeeDto.EmployeeDtoUpdate;
+import com.example.spring.data.model.dto.UserDto.UserEmpResponseDto;
 import com.example.spring.data.model.entity.Employee.Employee;
 import com.example.spring.data.sevices.EmpServices;
 import jakarta.validation.Valid;
@@ -21,12 +22,17 @@ public class EmployeeController {
 
 
     @GetMapping("/get-emp")
-    public Employee getuser(@Valid @RequestParam Integer id) {
-        return empServices.getuser(id);
+    public Employee getemps(@Valid @RequestParam Integer id) {
+        return empServices.getemp(id);
+    }
+
+    @GetMapping("/get-emps")
+    public UserEmpResponseDto getemp(@Valid @RequestParam Integer id) {
+        return empServices.getempuser(id);
     }
 
     @GetMapping("/get-allemp")
-    public List<EmployeeDto> getalluser(@Valid @RequestParam(required = false) Integer id,@RequestParam(required = false) String firstname, @RequestParam(required = false)String lastname) {
+    public List<EmployeeDto> getallemp(@Valid @RequestParam(required = false) Integer id,@RequestParam(required = false) String firstname, @RequestParam(required = false)String lastname) {
         return empServices.getalluser(id,firstname,lastname);
     }
 
@@ -51,7 +57,7 @@ public class EmployeeController {
 
     @PatchMapping("/update-emp/{empId}")
     public EmployeeDto editpartEmployee(@PathVariable("empId") Integer id, @Valid @RequestBody EmployeeDtoUpdate dto) {
-        Employee emp=empServices.getuser(id);
+        Employee emp=empServices.getemp(id);
         if(dto.getFirstname()!=null) {
             emp.setFirstname(dto.getFirstname());
         }if(dto.getLastname()!=null) {

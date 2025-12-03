@@ -1,10 +1,18 @@
 package com.example.spring.data.sevices;
 
 import com.example.spring.data.model.dto.EmpoyeeDto.EmployeeDto;
+import com.example.spring.data.model.dto.UserDto.RegisterDto;
+import com.example.spring.data.model.dto.UserDto.UserDto;
+import com.example.spring.data.model.dto.UserDto.UserEmpResponseDto;
 import com.example.spring.data.model.entity.Employee.Employee;
+import com.example.spring.data.model.entity.User.User;
 import com.example.spring.data.repository.EmpRepo;
+import com.example.spring.data.repository.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Collections;
 import java.util.List;
@@ -12,17 +20,59 @@ import java.util.Optional;
 
 @Service
 public class EmpServices {
-    @Autowired
-    private  EmpRepo empRepo;
+
+    private final   EmpRepo empRepo;
+
+    private final   UserRepo userRepo;
+
+    public EmpServices(EmpRepo empRepo, UserRepo userRepo) {
+        this.empRepo = empRepo;
+        this.userRepo = userRepo;
+    }
 
 
-    public Employee getuser(Integer id){
-        Optional <Employee> emp=this.empRepo.findById(id);
-        if(emp.isPresent()){
+
+    public Employee getemp(Integer id) {
+        Optional<Employee> emp = this.empRepo.findById(id);
+        if (emp.isPresent()) {
             return emp.get();
-        }else {
+        } else {
             return null;
         }
+    }
+
+
+    public UserEmpResponseDto getempuser(Integer id){
+        Employee emp = this.empRepo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Employee not found"));
+
+          String username = SecurityContextHolder.getContext().getAuthentication().getName();
+
+            User user = this.userRepo.findByUsername(username)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Logged user not found"));
+
+            UserDto userDto = new UserDto();
+            userDto.setId(user.getId());
+            userDto.setUsername(user.getUsername());
+            userDto.setFirstname(user.getFirstname());
+            userDto.setLastname(user.getLastname());
+
+            // map employee → dto
+            EmployeeDto empDto = new EmployeeDto();
+            empDto.setId(emp.getId());
+            empDto.setFirstname(emp.getFirstname());
+            empDto.setLastname(emp.getLastname());
+            empDto.setSalary(emp.getSalary());
+
+
+            // wrap response
+            UserEmpResponseDto response = new UserEmpResponseDto();
+            response.setUser(userDto);
+            response.setEmp(empDto);
+
+        return response;
 
     }
 
